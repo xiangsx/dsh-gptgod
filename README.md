@@ -120,3 +120,24 @@ npx dsh --profile web --no-open --port 3099
 - `lib/api.js`：GPT-GOD 接口客户端，只包含插件需要的接口。
 - `lib/config.js`：配置校验与固定名字。
 - `client.js`：Models 页 `settings.models.footer` 扩展位里的卡片（浏览器端，`window.__ModuleLoader__` 格式，无构建）。
+
+## 验证记录
+
+2026-12-02，GPT-GOD 生产（网关 v1.11.46）+ 测试账号：
+
+- **DSH 网页端 0.2.2-rc.5**：账号密码登录（浏览器内 MD5）、切分组、立即同步、退出登录、重启后自动恢复、另一 profile 退出后清理残留提供方。
+- **DSH 官方桌面端 0.2.2-rc.5**（DeepSeek 签名并经 Apple 公证）：「添加插件」装包 → 启用 → 账号密码登录 → 对话 → 退出 → 扫码登录（模拟手机批准）；卡片与二维码在 Electron 窗口里正常显示。
+- **四种协议、最新模型**：`gpt-6.2-sol`（Responses）、`claude-fable-5-2`（含 High 档）/ `claude-opus-5-5` / `claude-sonnet-5-5`（Anthropic Messages）、
+  `gemini-4-argon`（Gemini）、`glm-5.4` / `deepseek-v4.1-flash`（Chat Completions），积分流水全部记 `source=deepseek-harness`。
+- **权限收窄**：插件刷新令牌换不出网站会话；设备令牌调推送 401、语音 403、`/user/info` 只得匿名形状；退出后两种令牌立即失效。
+
+实测中修掉的两处（已带测试）：
+
+- 只认 `preferred_format` 会选到探测失败的协议（默认分组 Claude 走 `/v1/messages` 404）→ 改为只用探测 ok 的协议，否则回落 Chat Completions。
+- 声明 `off` 档会让「不选档位」发 `thinking: disabled`，新一代 Claude 拒收 → adaptive 形态的 Claude 不再声明 `off`。
+
+已知问题：
+
+- 桌面端用「本地目录」装插件时不会装依赖（`qrcode-generator`），要么先在该目录 `npm install --omit=dev --omit=peer`，要么从 npm 装。
+- `think_tag` 类模型（如 `glm-5.4`）的 `<think>…</think>` 在 DSH 里原样显示。
+- 部分渠道流式不回 usage，DSH 显示「用量 0 tok」。
