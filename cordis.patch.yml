@@ -1,0 +1,4 @@
+# GPT-GOD sign-in and model sync. Every config field is optional; see README.
+- insert:
+    - id: gptgod
+      name: '@gptgod/dsh-gptgod'
